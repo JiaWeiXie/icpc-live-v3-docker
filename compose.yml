@@ -1,0 +1,25 @@
+services:
+  live-v3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        LIVE_V3_VERSION: "${LIVE_V3_VERSION:-3.5.0}"
+    image: icpc-live-v3:${LIVE_V3_VERSION:-3.5.0}
+    container_name: icpc-live-v3
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    volumes:
+      - ./config:/app/config
+    environment:
+      - "JAVA_OPTS=-Xmx1g -Xms512m"
+    # 預設為開發模式 (--no-auth)，使用 Dockerfile 的 CMD
+    # 生產模式取消註解下方 command:
+    # command: ["--config-directory=/app/config", "--creds=/app/config/creds.json", "-p", "8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
